@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b13">
+  <title>虫喰いでGO</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section id="title" class="screen title-screen" aria-labelledby="brand">
+      <div class="title-copy">
+        <h1 id="brand"><span class="logo-jp">虫喰いで</span><span class="logo-go">GO</span></h1>
+        <p>カードで文字をめくり、隠れた単語を当てよう。</p>
+        <p id="file-guide" hidden>ZIP版は起動ファイルから開いてください。手順は同梱のREADME.mdにあります。</p>
+        <nav class="menu" aria-label="タイトルメニュー">
+          <button class="primary" data-screen="setup">プレイ</button>
+          <button data-screen="records">記録</button>
+          <button data-screen="guide">遊び方</button>
+          <a class="button" href="nine_split_quiz/index.html">おまけ</a>
+          <button data-screen="settings">設定</button>
+        </nav>
+      </div>
+      <div class="title-art" aria-hidden="true">
+        <span class="floating-glyph glyph-a">喰</span><span class="floating-glyph glyph-b">虫</span><div class="art-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section id="setup" class="screen panel" hidden aria-labelledby="setup-title">
+      <header class="section-header"><h2 id="setup-title">ステージ選択</h2><button data-screen="title">タイトルへ</button></header>
+      <form id="setup-form">
+        <fieldset><legend>ステージ</legend>
+          <div class="stage-options" id="stage-options"></div>
+        </fieldset>
+        <div class="setup-controls">
+          <fieldset><legend>難易度</legend>
+            <div id="difficulty-options" class="difficulty-options"></div>
+          </fieldset>
+          <label class="lives-label">初期残機<select id="lives"></select></label>
+        </div>
+        <fieldset class="extra-rules">
+          <legend>追加ルール設定</legend>
+          <label><input id="rule-bonus" type="checkbox"> オールブラックボーナス</label>
+          <label><input id="rule-special" type="checkbox"> 特殊カード</label>
+          <div id="rule-types" class="rule-types"></div>
+        </fieldset>
+        <div class="form-footer"><button id="start" class="primary" type="submit">ゲーム開始</button><p id="setup-status" role="status"></p></div>
+      </form>
+    </section>
+
+    <section id="play" class="screen play-screen" hidden aria-label="プレイ">
+      <header class="panel hud">
+        <div class="hud-top">
+          <div><h2 id="stage-name"></h2><span id="difficulty-name" class="badge"></span></div>
+          <dl class="counts">
+            <div><dt>問題</dt><dd id="question-no"></dd></div>
+            <div><dt>正解</dt><dd id="correct-no"></dd></div>
+            <div><dt><span class="life-icon" aria-hidden="true">◆</span> 残機</dt><dd id="life-no"></dd></div>
+          </dl>
+        </div>
+        <div id="clear-track" class="clear-track"><span>クリア進捗</span><progress id="clear-bar" aria-label="クリア進捗" max="15"></progress></div>
+        <div id="timer" class="timer"><span>残り時間</span><strong id="time-number"></strong><progress id="time-bar" aria-label="残り時間"></progress></div>
+      </header>
+      <section class="panel board" aria-label="問題と手札">
+        <div class="arena" id="arena">
+          <canvas id="tunnel" aria-hidden="true"></canvas>
+          <div id="bonus-banner" class="bonus-banner" role="status" hidden>
+            <strong>ALL BLACK BONUS</strong>
+            <span>オールブラックボーナス獲得！</span>
+            <small id="bonus-detail">次の問題では全文字が部分公開されます。</small>
+          </div>
+          <div id="special-banner" class="special-banner" role="status" hidden></div>
+          <div id="tiles" class="tiles" role="group" aria-label="問題の文字"></div>
+        </div>
+        <div class="feedback-slot">
+          <p id="feedback" class="feedback" role="status"></p>
+          <button id="advance" class="primary" hidden></button>
+        </div>
+        <div class="hand-row">
+          <div id="special-slot" class="special-slot">
+            <button id="special-card" class="card special-card" type="button" aria-pressed="false" aria-describedby="play-hint">
+              <span class="special-label">SPECIAL</span><span id="special-icon" class="special-icon"></span><strong id="special-name"></strong>
+            </button>
+          </div>
+          <div id="hand" class="hand" role="group" aria-label="通常カードの手札"></div>
+        </div>
+        <p id="play-hint" class="hint">カードを選んでから、公開したい文字を選びます。</p>
+        <form id="answer-form" class="answer-form">
+          <label for="answer" class="sr-only">解答</label>
+          <input id="answer" type="text" placeholder="元の表記で解答を入力" autocomplete="off" spellcheck="false">
+          <button id="submit" class="primary">解答確定</button>
+        </form>
+      </section>
+    </section>
+
+    <section id="result" class="screen panel" hidden aria-labelledby="result-title">
+      <header class="section-header"><h2 id="result-title">リザルト</h2><span id="result-context" class="badge"></span></header>
+      <dl class="result-stats">
+        <div><dt>正解数</dt><dd id="result-correct"></dd></div>
+        <div><dt>平均解答時間</dt><dd id="result-average"></dd></div>
+        <div><dt>通常カード使用枚数</dt><dd id="result-cards"></dd></div>
+        <div><dt>特殊カード使用枚数</dt><dd id="result-special"></dd></div>
+        <div><dt>ボーナス獲得回数</dt><dd id="result-bonus"></dd></div>
+      </dl>
+      <h3>特殊カード使用内訳</h3>
+      <dl id="result-breakdown" class="breakdown"></dl>
+      <p id="result-status" role="status" hidden></p>
+      <div class="actions">
+        <button id="retry" class="primary">もう一度プレイ</button>
+        <button data-screen="setup">ステージ選択へ</button>
+        <button data-screen="title">タイトルへ</button>
+      </div>
+    </section>
+
+    <section id="records" class="screen panel" hidden aria-labelledby="records-title">
+      <header class="section-header"><h2 id="records-title">記録</h2><button data-screen="title">タイトルへ</button></header>
+      <div class="filters">
+        <label>ステージ<select id="record-stage"></select></label>
+        <label>難易度<select id="record-difficulty"></select></label>
+        <label>初期残機<select id="record-lives"></select></label>
+        <label>特殊カード<select id="record-special"></select></label>
+        <label>ボーナス<select id="record-bonus"></select></label>
+        <button id="record-clear" type="button">絞り込みを解除</button>
+        <button id="record-reset" class="danger-button" type="button">記録データをリセット</button>
+        <label>並べ替え<select id="record-sort">
+          <option value="date">プレイ日時（新しい順）</option>
+          <option value="correct">正解数（多い順）</option>
+          <option value="average">平均解答時間（短い順）</option>
+          <option value="cards">通常カード使用枚数（少ない順）</option>
+        </select></label>
+      </div>
+      <p id="record-summary" role="status"></p>
+      <div class="table-scroll">
+        <table id="record-table" hidden>
+          <thead><tr><th id="rank-head" scope="col">エンドレス順位</th><th scope="col">プレイ日時</th><th scope="col">ステージ</th><th scope="col">難易度</th><th scope="col">初期残機</th><th scope="col">正解数</th><th scope="col">平均解答時間</th><th scope="col">通常カード</th><th scope="col">特殊カード</th><th scope="col">ボーナス</th><th scope="col">追加ルール</th></tr></thead>
+          <tbody id="record-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="settings" class="screen panel" hidden aria-labelledby="settings-title">
+      <header class="section-header"><h2 id="settings-title">設定</h2><button data-screen="title">タイトルへ</button></header>
+      <div class="sound-settings">
+        <label for="music-volume">BGM音量 <output id="music-value" for="music-volume"></output></label>
+        <input id="music-volume" type="range" min="0" max="100" step="1">
+        <label for="effects-volume">効果音音量 <output id="effects-value" for="effects-volume"></output></label>
+        <input id="effects-volume" type="range" min="0" max="100" step="1">
+        <label class="mute-control"><input id="mute-audio" type="checkbox"> ミュート</label>
+      </div>
+    </section>
+
+    <section id="guide" class="screen panel" hidden aria-labelledby="guide-title">
+      <header class="section-header"><h2 id="guide-title">遊び方</h2><button data-screen="title">タイトルへ</button></header>
+      <ol class="guide-steps">
+        <li>手札からカードを選び、文字をクリックします。カードの明るいマスと重なる部分が公開され、手札に新しいカードが補充されます。</li>
+        <li>各文字に使えるカードは2枚まで。すでに公開したマスと重なっても1枚を消費します。次の問題には手札を持ち越します。</li>
+        <li>時間内に元の表記で単語を入力して、Enterキーか「解答確定」で答えます。漢字やかなの表記まで一致すれば正解です。</li>
+      </ol>
+      <p>時間内は何度でも解答できます。時間切れで残機が1減ります。通常ステージは15問正解でクリアです。時間切れの問題に代わって新しい単語が出題されます。エンドレスは最初の時間切れで終了し、全語に正解すると完全クリアです。</p>
+      <p>完全に非公開の文字を1文字以上残して正解すると、次の問題で全文字の一部が開くオールブラックボーナスを獲得します。</p>
+      <p>制限時間はEASYが18秒、NORMALが14秒、HARDが10秒です。カードの有効マス数はそれぞれ最大7・5・3マスです。</p>
+      <p>収録語は <a href="https://www.edrdg.org/jmdict/j_jmdict.html">JMdict</a>（Electronic Dictionary Research and Development Group）をもとに選定しています。</p>
+    </section>
+  </main>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+    <form method="dialog">
+      <h2 id="reset-title">記録データをリセットしますか？</h2>
+      <p id="reset-description">すべてのプレイ記録と最高記録が削除されます。</p>
+      <div class="actions">
+        <button value="cancel" autofocus>キャンセル</button>
+        <button value="reset" class="danger-button">記録を削除</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    if (location.protocol === "file:") {
+      document.getElementById("file-guide").hidden = false;
+      document.querySelectorAll(".menu button").forEach(button => { button.disabled = true; });
+    }
+  </script>
+  <div id="effects" class="effects" aria-hidden="true"></div>
+  <template id="tile-template">
+    <button class="tile" type="button">
+      <span class="tile-face"><canvas aria-hidden="true"></canvas><span class="tile-grid" aria-hidden="true"></span></span>
+      <span class="capacity" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </template>
+  <template id="card-template">
+    <button class="card" type="button" aria-pressed="false">
+      <span class="card-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="card-label"></span>
+    </button>
+  </template>
+</body>
+</html>
